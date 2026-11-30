@@ -425,6 +425,11 @@ namespace Autoprint.Server.Controllers
             if (ldapPath == null)
                 return Ok(new { Success = false, Message = "DN de base invalide : attendu « OU=…,DC=…,DC=… » (écrire \\, pour une virgule dans un nom)." });
 
+            // Caractères invisibles (espace insécable, marques de mise en forme copiées depuis Outlook ou Teams) retirés
+            string rawQuery = dto.TestUserQuery ?? "";
+            dto.TestUserQuery = AuthService.CleanLogin(rawQuery);
+            bool invisibleRemoved = dto.TestUserQuery != rawQuery.Trim();
+
             try
             {
                 string finalPass = dto.ServicePassword;
@@ -456,20 +461,35 @@ namespace Autoprint.Server.Controllers
                 searcher.Filter = finalFilter;
 
                 searcher.SizeLimit = 1;
-                searcher.PropertiesToLoad.Add("name");
-                searcher.PropertiesToLoad.Add("sAMAccountName");
+                foreach (var prop in new[] { "name", "sAMAccountName", "mail", "userPrincipalName" }) searcher.PropertiesToLoad.Add(prop);
                 var result = searcher.FindOne();
+                string invisibleNote = invisibleRemoved ? " (des caractères invisibles ont été retirés de la saisie)" : "";
 
                 if (result == null)
-                    return Ok(new { Success = false, Message = string.IsNullOrWhiteSpace(dto.TestUserQuery)
-                        ? "Aucun objet trouvé avec ce DN de base et ce filtre."
-                        : $"Aucun compte « {dto.TestUserQuery.Trim()} » ({DescribeAccountLookup(dto.TestUserQuery)}) sous le DN de base « {dto.BaseDn} »{(string.IsNullOrWhiteSpace(dto.Filter) ? "" : " avec ce filtre")}. Vérifiez l'identifiant, le DN de base et le filtre." });
+                {
+                    if (string.IsNullOrWhiteSpace(dto.TestUserQuery))
+                        return Ok(new { Success = false, Message = "Aucun objet trouvé avec ce DN de base et ce filtre." });
 
-                string name = result.Properties["name"].Count > 0 ? result.Properties["name"][0].ToString()! : "Inconnu";
-                string login = result.Properties["sAMAccountName"].Count > 0 ? result.Properties["sAMAccountName"][0].ToString()! : "";
-                return Ok(new { Success = true, Message = string.IsNullOrEmpty(login) || string.IsNullOrWhiteSpace(dto.TestUserQuery)
-                    ? $"✅ SUCCÈS : Objet '{name}' trouvé !"
-                    : $"✅ SUCCÈS : Compte '{name}' trouvé (identifiant de connexion : {login}). Il peut se connecter à la console." });
+                    string message = $"Aucun compte « {dto.TestUserQuery} »{invisibleNote} ({DescribeAccountLookup(dto.TestUserQuery)}) sous le DN de base « {dto.BaseDn} »{(string.IsNullOrWhiteSpace(dto.Filter) ? "" : " avec ce filtre")}.";
+                    if (dto.TestUserQuery.Contains('@'))
+                        message += " " + DiagnoseAddressLookup(dto.TestUserQuery, entry, LdapPathBuilder.Build(dto.Domain, null),
+                            dto.UseServiceAccount ? finalUser : null, dto.UseServiceAccount ? finalPass : null);
+                    else
+                        message += " Vérifiez l'identifiant, le DN de base et le filtre.";
+                    return Ok(new { Success = false, Message = message });
+                }
+
+                string First(string prop) => result.Properties[prop].Count > 0 ? result.Properties[prop][0]?.ToString() ?? "" : "";
+                string name = First("name") is { Length: > 0 } n ? n : "Inconnu";
+                string login = First("sAMAccountName");
+                if (string.IsNullOrEmpty(login) || string.IsNullOrWhiteSpace(dto.TestUserQuery))
+                    return Ok(new { Success = true, Message = $"✅ SUCCÈS : Objet '{name}' trouvé !" });
+
+                // Ce que le compte de service lit : une adresse vide ici alors qu'elle existe dans l'annuaire signale un droit
+                // de lecture manquant (la connexion par e-mail échouerait alors)
+                string mail = First("mail"), upn = First("userPrincipalName");
+                string seen = $"Vu par le compte de service : e-mail « {(mail.Length > 0 ? mail : "vide ou illisible")} », UPN « {(upn.Length > 0 ? upn : "vide ou illisible")} ».";
+                return Ok(new { Success = true, Message = $"✅ SUCCÈS : Compte '{name}' trouvé (identifiant de connexion : {login}){invisibleNote}. Il peut se connecter à la console. {seen}" });
             }
             catch (Exception ex)
             {
@@ -492,6 +512,44 @@ namespace Autoprint.Server.Controllers
             if (q.Contains('@')) return AuthService.AddressFilter(q);
             if (q.Contains('\\')) q = q[(q.LastIndexOf('\\') + 1)..];
             return $"(sAMAccountName={SecurityHelper.EscapeLdapFilter(q)})";
+        }
+
+        /// <summary>
+        /// Adresse introuvable : refait la recherche attribut par attribut, sans le filtre de connexion, sous le DN de base
+        /// puis dans tout le domaine, avec les mêmes identifiants. Distingue un compte exclu par le filtre ou situé hors du
+        /// DN de base d'une adresse que le compte de service ne peut pas lire.
+        /// </summary>
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+        private static string DiagnoseAddressLookup(string address, DirectoryEntry baseEntry, string? domainLdapPath, string? user, string? password)
+        {
+            string safe = SecurityHelper.EscapeLdapFilter(address);
+            string[] attributes = { "mail", "userPrincipalName" };
+
+            List<string> FoundIn(DirectoryEntry root) => attributes.Where(a =>
+            {
+                try
+                {
+                    using var s = new DirectorySearcher(root, $"(&(objectClass=user)({a}={safe}))", new[] { "distinguishedName" }) { SizeLimit = 1 };
+                    return s.FindOne() != null;
+                }
+                catch { return false; }
+            }).ToList();
+
+            var underBase = FoundIn(baseEntry);
+            if (underBase.Count > 0)
+                return $"Diagnostic : sans le filtre LDAP, l'adresse est trouvée sous le DN de base ({string.Join(", ", underBase)}) : c'est le filtre qui exclut ce compte.";
+
+            if (domainLdapPath != null)
+            {
+                using var domainEntry = new DirectoryEntry(domainLdapPath, user, password, AuthenticationTypes.Secure);
+                var inDomain = FoundIn(domainEntry);
+                if (inDomain.Count > 0)
+                    return $"Diagnostic : l'adresse est trouvée dans le domaine ({string.Join(", ", inDomain)}), mais pas sous le DN de base : le compte est dans une autre OU.";
+            }
+
+            return "Diagnostic : le compte de service ne trouve cette adresse ni dans l'e-mail ni dans l'UPN, nulle part dans le domaine, même sans le filtre LDAP. " +
+                   "Si le compte possède bien cette adresse, le compte de service ne peut probablement pas lire ces attributs : relancez le test avec l'identifiant " +
+                   "de connexion, le résultat indique ce que le compte de service lit.";
         }
 
         private static string DescribeAccountLookup(string query)

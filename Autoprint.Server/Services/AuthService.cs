@@ -201,9 +201,23 @@ namespace Autoprint.Server.Services
         /// adresses Exchange / Microsoft 365 (proxyAddresses, « SMTP:adresse » ; la comparaison ignore la casse du préfixe).
         /// Partagé avec le test « Vérifier un compte » des paramètres.
         /// </summary>
+        /// <summary>Identifiant saisi sans les caractères invisibles (espace insécable, marques de mise en forme copiées).</summary>
+        public static string CleanLogin(string? value)
+        {
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+            var sb = new System.Text.StringBuilder(value.Length);
+            foreach (char c in value)
+            {
+                if (c is '\u00A0' or '\u202F' or '\u2007') { sb.Append(' '); continue; }
+                if (c is >= '\u200B' and <= '\u200F' || c is >= '\u202A' and <= '\u202E' || c is '\u2060' or '\uFEFF' || char.IsControl(c)) continue;
+                sb.Append(c);
+            }
+            return sb.ToString().Trim();
+        }
+
         public static string AddressFilter(string address)
         {
-            string safe = SecurityHelper.EscapeLdapFilter(address.Trim());
+            string safe = SecurityHelper.EscapeLdapFilter(CleanLogin(address));
             return $"(|(mail={safe})(userPrincipalName={safe})(proxyAddresses=smtp:{safe}))";
         }
 
