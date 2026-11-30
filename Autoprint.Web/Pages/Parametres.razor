@@ -366,10 +366,10 @@ else
                             </div>
                         </div>
                         <div class="ap-set-row">
-                            <div><h3>Vérifier un compte</h3><p>Indique si un compte est couvert par le DN de base et le filtre affichés. Saisissez son identifiant de connexion (sAMAccountName).</p></div>
+                            <div><h3>Vérifier un compte</h3><p>Indique si un compte est couvert par le DN de base et le filtre affichés. Saisissez ce que l'utilisateur tape pour se connecter : son identifiant (sAMAccountName) ou son adresse e-mail.</p></div>
                             <div class="ap-ctrl">
                                 <div style="display: flex; gap: var(--ap-s2);">
-                                    <RadzenTextBox @bind-Value="testAdQuery" Placeholder="Identifiant (ex. jdupont)" Style="flex: 1;" aria-label="Identifiant à vérifier" />
+                                    <RadzenTextBox @bind-Value="testAdQuery" Placeholder="Identifiant ou e-mail (ex. jdupont)" Style="flex: 1;" aria-label="Identifiant à vérifier" />
                                     <RadzenButton Text="Vérifier" ButtonStyle="ButtonStyle.Base" Variant="Variant.Outlined" Click="@TesterFiltreAd" IsBusy="@testAdFilterEnCours" />
                                 </div>
                             </div>

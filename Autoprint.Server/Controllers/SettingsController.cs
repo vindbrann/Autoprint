@@ -447,23 +447,29 @@ namespace Autoprint.Server.Controllers
                 using DirectorySearcher searcher = new DirectorySearcher(entry);
                 string configFilter = normalizedFilter ?? "(objectClass=user)";
 
+                // Compte cherché comme à la connexion : adresse (mail ou userPrincipalName), DOMAINE\identifiant ou identifiant seul.
                 // Filtre final relu lui aussi : le nom testé est échappé puis l'ensemble reconstruit
                 string? finalFilter = string.IsNullOrWhiteSpace(dto.TestUserQuery)
                     ? configFilter
-                    : LdapFilterNormalizer.Normalize($"(&{configFilter}(sAMAccountName={SecurityHelper.EscapeLdapFilter(dto.TestUserQuery.Trim())}))");
+                    : LdapFilterNormalizer.Normalize($"(&{configFilter}{AccountClause(dto.TestUserQuery)})");
                 if (finalFilter == null) return Ok(new { Success = false, Message = "Nom à rechercher invalide." });
                 searcher.Filter = finalFilter;
 
                 searcher.SizeLimit = 1;
+                searcher.PropertiesToLoad.Add("name");
+                searcher.PropertiesToLoad.Add("sAMAccountName");
                 var result = searcher.FindOne();
 
                 if (result == null)
                     return Ok(new { Success = false, Message = string.IsNullOrWhiteSpace(dto.TestUserQuery)
                         ? "Aucun objet trouvé avec ce DN de base et ce filtre."
-                        : $"Aucun compte « {dto.TestUserQuery.Trim()} » (identifiant de connexion, sAMAccountName) sous le DN de base « {dto.BaseDn} »{(string.IsNullOrWhiteSpace(dto.Filter) ? "" : " avec ce filtre")}. Vérifiez l'identifiant, le DN de base et le filtre." });
+                        : $"Aucun compte « {dto.TestUserQuery.Trim()} » ({DescribeAccountLookup(dto.TestUserQuery)}) sous le DN de base « {dto.BaseDn} »{(string.IsNullOrWhiteSpace(dto.Filter) ? "" : " avec ce filtre")}. Vérifiez l'identifiant, le DN de base et le filtre." });
 
                 string name = result.Properties["name"].Count > 0 ? result.Properties["name"][0].ToString()! : "Inconnu";
-                return Ok(new { Success = true, Message = $"✅ SUCCÈS : Objet '{name}' trouvé !" });
+                string login = result.Properties["sAMAccountName"].Count > 0 ? result.Properties["sAMAccountName"][0].ToString()! : "";
+                return Ok(new { Success = true, Message = string.IsNullOrEmpty(login) || string.IsNullOrWhiteSpace(dto.TestUserQuery)
+                    ? $"✅ SUCCÈS : Objet '{name}' trouvé !"
+                    : $"✅ SUCCÈS : Compte '{name}' trouvé (identifiant de connexion : {login}). Il peut se connecter à la console." });
             }
             catch (Exception ex)
             {
@@ -477,6 +483,23 @@ namespace Autoprint.Server.Controllers
                 return Ok(new { Success = false, Message = $"Compte de service refusé par l'annuaire ({reason}) : la recherche n'a pas pu être faite. {DescribeTestedAccount(dto.ServiceUser, dto.Domain, dto.ServicePassword)}" });
             }
         }
+
+        // Même règle que la connexion (AuthService) : une adresse est cherchée dans mail ou userPrincipalName,
+        // « DOMAINE\identifiant » et l'identifiant seul dans sAMAccountName
+        private static string AccountClause(string query)
+        {
+            string q = query.Trim();
+            if (q.Contains('@'))
+            {
+                string safe = SecurityHelper.EscapeLdapFilter(q);
+                return $"(|(mail={safe})(userPrincipalName={safe}))";
+            }
+            if (q.Contains('\\')) q = q[(q.LastIndexOf('\\') + 1)..];
+            return $"(sAMAccountName={SecurityHelper.EscapeLdapFilter(q)})";
+        }
+
+        private static string DescribeAccountLookup(string query)
+            => query.Contains('@') ? "adresse cherchée dans l'e-mail et le nom de connexion principal (UPN)" : "identifiant de connexion, sAMAccountName";
 
         private static bool IsEmptyOrMasked(string? value) => string.IsNullOrEmpty(value) || value == "●●●●●●●●";
 
