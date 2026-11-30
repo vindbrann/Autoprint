@@ -33,11 +33,11 @@ html:root {
   --ap-surface: #ffffff;
   --ap-surface-raised: #eef0f3;
   --ap-sidebar: #fbfbfc;
-  --ap-on-sidebar: #161a21;
+  --ap-on-sidebar: #1f242c;
   --ap-border: #e1e4e9;
   --ap-border-strong: #858d9b;
   --ap-divider: #eceef1;
-  --ap-text: #161a21;
+  --ap-text: #1f242c;
   --ap-text-secondary: #4a5262;
   --ap-text-muted: #646c7c;
   --ap-text-disabled: #9aa1ad;
@@ -117,40 +117,40 @@ html:root {
 
 /* ---------- 1 bis. Jetons Autoprint : sombre ---------- */
 html:root[data-theme="dark"] {
-  --ap-primary: #5b9bf5;
-  --ap-on-primary: #0a1322;
-  --ap-primary-hover: #7cb0f8;
-  --ap-primary-subtle: #16253d;
+  --ap-primary: #5f95e0;
+  --ap-on-primary: #0b1424;
+  --ap-primary-hover: #7aa8e8;
+  --ap-primary-subtle: #22324a;
   --ap-secondary: #c9ced8;
   --ap-on-secondary: #111317;
   --ap-brand: #4f8dee;
-  --ap-background: #111317;
-  --ap-surface: #171a1f;
-  --ap-surface-raised: #20242b;
-  --ap-sidebar: #0d0f12;
-  --ap-on-sidebar: #e8eaee;
-  --ap-border: #262a31;
-  --ap-border-strong: #6b7381;
-  --ap-divider: #1f2228;
-  --ap-text: #e8eaee;
-  --ap-text-secondary: #a9afbb;
-  --ap-text-muted: #8a919e;
-  --ap-text-disabled: #5c636f;
-  --ap-link: #7cb0f8;
-  --ap-success: #4cc38a;
+  --ap-background: #1b1e23;
+  --ap-surface: #22252b;
+  --ap-surface-raised: #2b2f36;
+  --ap-sidebar: #191c20;
+  --ap-on-sidebar: #dcdfe5;
+  --ap-border: #363b44;
+  --ap-border-strong: #707886;
+  --ap-divider: #2d3138;
+  --ap-text: #dcdfe5;
+  --ap-text-secondary: #b0b6c1;
+  --ap-text-muted: #959cab;
+  --ap-text-disabled: #6d7482;
+  --ap-link: #7aa8e8;
+  --ap-success: #5db98c;
   --ap-on-success: #0d0f12;
-  --ap-success-subtle: #12291e;
-  --ap-warning: #f0a33a;
+  --ap-success-subtle: #1e3529;
+  --ap-warning: #dba455;
   --ap-on-warning: #0d0f12;
-  --ap-warning-subtle: #2d2210;
-  --ap-danger: #f2726c;
+  --ap-warning-subtle: #3b301f;
+  --ap-danger: #e27d77;
   --ap-on-danger: #0d0f12;
-  --ap-danger-subtle: #331614;
-  --ap-info: #5cb3ea;
+  --ap-danger-subtle: #3f2524;
+  --ap-info: #68a9d6;
   --ap-on-info: #0d0f12;
-  --ap-info-subtle: #112838;
+  --ap-info-subtle: #1e3243;
   --ap-neutral: #8a919e;
-  --ap-focus-ring: #7cb0f8;
+  --ap-focus-ring: #7aa8e8;
   --ap-chart-1: #5b9bf5;
   --ap-chart-2: #f0a04b;
   --ap-chart-3: #3cc0a8;
@@ -161,7 +161,7 @@ html:root[data-theme="dark"] {
   --ap-chart-8: #9aa1ad;
   --ap-hover: rgba(232, 234, 238, 0.05);
   --ap-press: rgba(232, 234, 238, 0.09);
-  --ap-knob-on: #0a1322;
+  --ap-knob-on: #0b1424;
   --ap-shadow-sm: none;
   --ap-shadow-md: none;
   --ap-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);
@@ -263,7 +263,11 @@ html:root, html:root[data-theme="dark"] {
   --rz-input-hover-border: 1px solid var(--ap-text-secondary);
   --rz-input-focus-border: 1px solid var(--ap-primary);
   --rz-input-focus-shadow: 0 0 0 1px var(--ap-primary), 0 0 0 4px color-mix(in srgb, var(--ap-primary) 18%, transparent);
-  --rz-input-disabled-border: 1px solid var(--ap-border);
+  /* Champ désactivé : lisible dans les deux thèmes (Radzen y empile une opacité de 50 %, un fond très sombre en
+     thème sombre et un texte tertiaire) ; bordure en pointillés et fond « surface relevée » pour le distinguer */
+  --rz-input-disabled-border: 1px dashed var(--ap-border-strong);
+  --rz-input-disabled-opacity: 1; --rz-input-disabled-background-color: var(--ap-surface-raised);
+  --rz-input-disabled-color: var(--ap-text-secondary); --rz-input-disabled-placeholder-color: var(--ap-text-muted);
   --rz-input-border-block-end: var(--rz-input-border); --rz-input-hover-border-block-end: var(--rz-input-hover-border);
   --rz-input-focus-border-block-end: var(--rz-input-focus-border); --rz-input-disabled-border-block-end: var(--rz-input-disabled-border);
   --rz-input-background-color: var(--ap-surface); --rz-input-value-color: var(--ap-text); --rz-input-placeholder-color: var(--ap-text-muted);
@@ -428,6 +432,14 @@ html .rz-button.rz-base.rz-variant-outlined, html .rz-button.rz-base.rz-variant-
 .ap-status-badge--info     { background: var(--ap-info-subtle);    color: var(--ap-info); }
 .ap-status-badge--archived { background: var(--ap-surface-raised); color: var(--ap-text-secondary); }
 .ap-status-badge--unknown  { background: transparent; color: var(--ap-text-muted); box-shadow: inset 0 0 0 1px var(--ap-border); }
+/* Badges Radzen (Niveau du journal, etc.) en version douce dans les deux thèmes, fond teinté et texte coloré comme
+   les badges de statut ; les aplats saturés faisaient des taches agressives (effet « contraste élevé » en sombre) */
+html .rz-badge-primary { background-color: var(--ap-primary-subtle); color: var(--ap-primary); }
+html .rz-badge-success { background-color: var(--ap-success-subtle); color: var(--ap-success); }
+html .rz-badge-warning { background-color: var(--ap-warning-subtle); color: var(--ap-warning); }
+html .rz-badge-danger  { background-color: var(--ap-danger-subtle);  color: var(--ap-danger); }
+html .rz-badge-info    { background-color: var(--ap-info-subtle);    color: var(--ap-info); }
+html .rz-badge-light, html .rz-badge-base, html .rz-badge-secondary { background-color: var(--ap-surface-raised); color: var(--ap-text-secondary); }
 .ap-status-badge--solid.ap-status-badge--online  { background: var(--ap-success); color: var(--ap-on-success); }
 .ap-status-badge--solid.ap-status-badge--offline { background: var(--ap-danger); color: var(--ap-on-danger); }
 .ap-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--ap-r-sm); background: var(--ap-surface-raised); color: var(--ap-text-secondary); font-size: var(--ap-fs-sm); white-space: nowrap; }

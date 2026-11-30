@@ -115,7 +115,11 @@ html:root, html:root[data-theme="dark"] {
   --rz-input-hover-border: 1px solid var(--ap-text-secondary);
   --rz-input-focus-border: 1px solid var(--ap-primary);
   --rz-input-focus-shadow: 0 0 0 1px var(--ap-primary), 0 0 0 4px color-mix(in srgb, var(--ap-primary) 18%, transparent);
-  --rz-input-disabled-border: 1px solid var(--ap-border);
+  /* Champ désactivé : lisible dans les deux thèmes (Radzen y empile une opacité de 50 %, un fond très sombre en
+     thème sombre et un texte tertiaire) ; bordure en pointillés et fond « surface relevée » pour le distinguer */
+  --rz-input-disabled-border: 1px dashed var(--ap-border-strong);
+  --rz-input-disabled-opacity: 1; --rz-input-disabled-background-color: var(--ap-surface-raised);
+  --rz-input-disabled-color: var(--ap-text-secondary); --rz-input-disabled-placeholder-color: var(--ap-text-muted);
   --rz-input-border-block-end: var(--rz-input-border); --rz-input-hover-border-block-end: var(--rz-input-hover-border);
   --rz-input-focus-border-block-end: var(--rz-input-focus-border); --rz-input-disabled-border-block-end: var(--rz-input-disabled-border);
   --rz-input-background-color: var(--ap-surface); --rz-input-value-color: var(--ap-text); --rz-input-placeholder-color: var(--ap-text-muted);
@@ -280,6 +284,14 @@ html .rz-button.rz-base.rz-variant-outlined, html .rz-button.rz-base.rz-variant-
 .ap-status-badge--info     { background: var(--ap-info-subtle);    color: var(--ap-info); }
 .ap-status-badge--archived { background: var(--ap-surface-raised); color: var(--ap-text-secondary); }
 .ap-status-badge--unknown  { background: transparent; color: var(--ap-text-muted); box-shadow: inset 0 0 0 1px var(--ap-border); }
+/* Badges Radzen (Niveau du journal, etc.) en version douce dans les deux thèmes, fond teinté et texte coloré comme
+   les badges de statut ; les aplats saturés faisaient des taches agressives (effet « contraste élevé » en sombre) */
+html .rz-badge-primary { background-color: var(--ap-primary-subtle); color: var(--ap-primary); }
+html .rz-badge-success { background-color: var(--ap-success-subtle); color: var(--ap-success); }
+html .rz-badge-warning { background-color: var(--ap-warning-subtle); color: var(--ap-warning); }
+html .rz-badge-danger  { background-color: var(--ap-danger-subtle);  color: var(--ap-danger); }
+html .rz-badge-info    { background-color: var(--ap-info-subtle);    color: var(--ap-info); }
+html .rz-badge-light, html .rz-badge-base, html .rz-badge-secondary { background-color: var(--ap-surface-raised); color: var(--ap-text-secondary); }
 .ap-status-badge--solid.ap-status-badge--online  { background: var(--ap-success); color: var(--ap-on-success); }
 .ap-status-badge--solid.ap-status-badge--offline { background: var(--ap-danger); color: var(--ap-on-danger); }
 .ap-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--ap-r-sm); background: var(--ap-surface-raised); color: var(--ap-text-secondary); font-size: var(--ap-fs-sm); white-space: nowrap; }
