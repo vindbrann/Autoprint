@@ -100,8 +100,7 @@ namespace Autoprint.Server.Services
                             using var searchEntry = new System.DirectoryServices.DirectoryEntry(ldapPath, serviceUser, servicePass, AuthenticationTypes.Secure);
                             using var searcher = new System.DirectoryServices.DirectorySearcher(searchEntry);
 
-                            string safeUsername = SecurityHelper.EscapeLdapFilter(request.Username);
-                            searcher.Filter = $"(&(objectClass=user)(|(mail={safeUsername})(userPrincipalName={safeUsername})))";
+                            searcher.Filter = $"(&(objectClass=user){AddressFilter(request.Username)})";
                             searcher.PropertiesToLoad.Add("sAMAccountName");
 
                             var result = searcher.FindOne();
@@ -195,6 +194,17 @@ namespace Autoprint.Server.Services
                 PasswordExpired = passwordExpired,
                 IdleTimeoutMinutes = await GetIdleTimeoutMinutesAsync()
             };
+        }
+
+        /// <summary>
+        /// Compte correspondant à une adresse saisie à la connexion : attribut mail, nom de connexion principal (UPN), ou
+        /// adresses Exchange / Microsoft 365 (proxyAddresses, « SMTP:adresse » ; la comparaison ignore la casse du préfixe).
+        /// Partagé avec le test « Vérifier un compte » des paramètres.
+        /// </summary>
+        public static string AddressFilter(string address)
+        {
+            string safe = SecurityHelper.EscapeLdapFilter(address.Trim());
+            return $"(|(mail={safe})(userPrincipalName={safe})(proxyAddresses=smtp:{safe}))";
         }
 
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]

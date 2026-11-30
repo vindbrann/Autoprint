@@ -484,22 +484,18 @@ namespace Autoprint.Server.Controllers
             }
         }
 
-        // Même règle que la connexion (AuthService) : une adresse est cherchée dans mail ou userPrincipalName,
+        // Même règle que la connexion (AuthService.AddressFilter) : une adresse est cherchée dans mail, userPrincipalName et proxyAddresses,
         // « DOMAINE\identifiant » et l'identifiant seul dans sAMAccountName
         private static string AccountClause(string query)
         {
             string q = query.Trim();
-            if (q.Contains('@'))
-            {
-                string safe = SecurityHelper.EscapeLdapFilter(q);
-                return $"(|(mail={safe})(userPrincipalName={safe}))";
-            }
+            if (q.Contains('@')) return AuthService.AddressFilter(q);
             if (q.Contains('\\')) q = q[(q.LastIndexOf('\\') + 1)..];
             return $"(sAMAccountName={SecurityHelper.EscapeLdapFilter(q)})";
         }
 
         private static string DescribeAccountLookup(string query)
-            => query.Contains('@') ? "adresse cherchée dans l'e-mail et le nom de connexion principal (UPN)" : "identifiant de connexion, sAMAccountName";
+            => query.Contains('@') ? "adresse cherchée dans l'e-mail, le nom de connexion principal (UPN) et les adresses Exchange (proxyAddresses)" : "identifiant de connexion, sAMAccountName";
 
         private static bool IsEmptyOrMasked(string? value) => string.IsNullOrEmpty(value) || value == "●●●●●●●●";
 
