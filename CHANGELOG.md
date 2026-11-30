@@ -6,6 +6,7 @@ Les versions suivent le format `AA.M.J.N` (année, mois, jour, numéro de la jou
 
 ### Corrections
 
+- **Lisibilité du thème sombre** : les champs désactivés (nom calculé, modèle avant le choix de la marque…) étaient presque invisibles ; ils sont maintenant lisibles, avec une bordure en pointillés pour montrer qu'ils ne sont pas modifiables. La date du journal d'audit et les autres textes secondaires ne se confondent plus avec le fond.
 - **Rôle AD non attribué** (B88) : un utilisateur membre d'un groupe associé à un rôle se connectait sans aucun droit quand le nom affiché du groupe différait de son identifiant (« Support Informatique » / « GG_Support »). Les associations existantes fonctionnent sans les refaire, et les nouvelles enregistrent l'identifiant.
 - **Compte de service AD** (B89) : un mot de passe refusé par l'annuaire n'est plus enregistré, et le motif est affiché. Avec un compte de service refusé (mot de passe changé, compte verrouillé), les connexions AD affichent la raison au lieu de « annuaire injoignable », et Autoprint cesse de le présenter à l'annuaire pendant 5 minutes pour ne pas le verrouiller. **Tester la connexion** distingue un compte verrouillé, désactivé ou expiré d'un mot de passe faux.
 

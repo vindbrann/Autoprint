@@ -321,3 +321,7 @@ code {
 /* Campagne SNMP du 24/11 : cellule dont le contenu (étiquettes) passe à la ligne au lieu d'être coupé */
 .rz-grid-table td.ap-cell-wrap .rz-cell-data { white-space: normal; overflow: visible; text-overflow: clip; }
 .rz-grid-table td.ap-cell-wrap .rz-badge { white-space: normal; text-align: left; }
+
+/* Classe utilitaire Bootstrap « text-muted » (date du journal d'audit, etc.) : Bootstrap n'est pas réglé en thème
+   sombre et donne un gris foncé à 75 %, illisible sur fond sombre ; raccordée au gris du thème */
+html .text-muted { color: var(--ap-text-muted) !important; }

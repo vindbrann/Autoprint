@@ -263,7 +263,11 @@ html:root, html:root[data-theme="dark"] {
   --rz-input-hover-border: 1px solid var(--ap-text-secondary);
   --rz-input-focus-border: 1px solid var(--ap-primary);
   --rz-input-focus-shadow: 0 0 0 1px var(--ap-primary), 0 0 0 4px color-mix(in srgb, var(--ap-primary) 18%, transparent);
-  --rz-input-disabled-border: 1px solid var(--ap-border);
+  /* Champ désactivé : lisible dans les deux thèmes (Radzen y empile une opacité de 50 %, un fond très sombre en
+     thème sombre et un texte tertiaire) ; bordure en pointillés et fond « surface relevée » pour le distinguer */
+  --rz-input-disabled-border: 1px dashed var(--ap-border-strong);
+  --rz-input-disabled-opacity: 1; --rz-input-disabled-background-color: var(--ap-surface-raised);
+  --rz-input-disabled-color: var(--ap-text-secondary); --rz-input-disabled-placeholder-color: var(--ap-text-muted);
   --rz-input-border-block-end: var(--rz-input-border); --rz-input-hover-border-block-end: var(--rz-input-hover-border);
   --rz-input-focus-border-block-end: var(--rz-input-focus-border); --rz-input-disabled-border-block-end: var(--rz-input-disabled-border);
   --rz-input-background-color: var(--ap-surface); --rz-input-value-color: var(--ap-text); --rz-input-placeholder-color: var(--ap-text-muted);
