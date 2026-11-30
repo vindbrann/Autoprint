@@ -169,6 +169,9 @@ namespace Autoprint.Server.Controllers
             bool adAccountChanged = adPasswordTyped
                 || !string.Equals(currentSettings.GetValueOrDefault("AdServiceUser") ?? "", dto.AdServiceUser, StringComparison.OrdinalIgnoreCase)
                 || !string.Equals(currentSettings.GetValueOrDefault("AdDomain") ?? "", dto.AdDomain, StringComparison.OrdinalIgnoreCase);
+            // Le compte de service sert dès qu'un identifiant est renseigné (comme la connexion et la recherche AD) ;
+            // l'ancien interrupteur « AdUseServiceAccount » n'est plus affiché dans la console
+            dto.AdUseServiceAccount = !string.IsNullOrWhiteSpace(dto.AdServiceUser);
             if (OperatingSystem.IsWindows() && dto.AdUseServiceAccount && adAccountChanged
                 && !string.IsNullOrWhiteSpace(dto.AdDomain) && !string.IsNullOrWhiteSpace(dto.AdServiceUser))
             {
@@ -353,6 +356,7 @@ namespace Autoprint.Server.Controllers
         public IActionResult TestAd([FromBody] TestAdDto dto)
         {
             if (!OperatingSystem.IsWindows()) return BadRequest("Le serveur doit tourner sous Windows.");
+            dto.UseServiceAccount = !string.IsNullOrWhiteSpace(dto.ServiceUser); // comme la connexion et la recherche AD
             var domainError = CheckAdTestTarget(dto.Domain, dto.UseServiceAccount, dto.ServicePassword);
             if (domainError != null) return BadRequest(domainError);
 
@@ -394,7 +398,9 @@ namespace Autoprint.Server.Controllers
                     string who = dto.ServiceUser.Contains('\\') || dto.ServiceUser.Contains('@') ? dto.ServiceUser : $"{dto.ServiceUser}@{dto.Domain}";
                     reason = AdServiceAccount.Refine(reason, dto.Domain, who);
                 }
-                return BadRequest(reason != null ? $"Échec : compte de service refusé par l'annuaire ({reason})." : $"Échec connexion AD : {ex.Message}");
+                if (reason != null && !dto.UseServiceAccount)
+                    return BadRequest($"Échec : le compte du serveur (identité du pool IIS) a été refusé par l'annuaire. Renseignez le compte de service.");
+                return BadRequest(reason != null ? $"Échec : compte de service refusé par l'annuaire ({reason}). {DescribeTestedAccount(dto.ServiceUser, dto.Domain, dto.ServicePassword)}" : $"Échec connexion AD : {ex.Message}");
             }
         }
 
@@ -403,6 +409,9 @@ namespace Autoprint.Server.Controllers
         public IActionResult TestAdFilter([FromBody] TestAdFilterDto dto)
         {
             if (!OperatingSystem.IsWindows()) return Ok(new { Success = false, Message = "Windows requis." });
+            // Comme la connexion et la recherche AD : compte de service dès qu'un identifiant est renseigné. Avant, ce test
+            // suivait l'ancien interrupteur (resté à « non », plus affiché) et interrogeait l'annuaire avec le compte du serveur
+            dto.UseServiceAccount = !string.IsNullOrWhiteSpace(dto.ServiceUser);
 
             var domainError = CheckAdTestTarget(dto.Domain, dto.UseServiceAccount, dto.ServicePassword);
             if (domainError != null) return Ok(new { Success = false, Message = domainError });
@@ -459,11 +468,27 @@ namespace Autoprint.Server.Controllers
             catch (Exception ex)
             {
                 var reason = AdServiceAccount.RejectionReason(ex);
-                return Ok(new { Success = false, Message = reason != null ? $"Compte de service refusé par l'annuaire ({reason}) : la recherche n'a pas pu être faite." : $"Erreur LDAP : {ex.Message}" });
+                if (reason == null) return Ok(new { Success = false, Message = $"Erreur LDAP : {ex.Message}" });
+                if (!dto.UseServiceAccount)
+                    return Ok(new { Success = false, Message = "Le compte du serveur (identité du pool IIS) a été refusé par l'annuaire : renseignez le compte de service." });
+
+                string who = dto.ServiceUser.Contains('\\') || dto.ServiceUser.Contains('@') ? dto.ServiceUser : $"{dto.ServiceUser}@{dto.Domain}";
+                reason = AdServiceAccount.Refine(reason, dto.Domain, who);
+                return Ok(new { Success = false, Message = $"Compte de service refusé par l'annuaire ({reason}) : la recherche n'a pas pu être faite. {DescribeTestedAccount(dto.ServiceUser, dto.Domain, dto.ServicePassword)}" });
             }
         }
 
         private static bool IsEmptyOrMasked(string? value) => string.IsNullOrEmpty(value) || value == "●●●●●●●●";
+
+        // Compte et origine du mot de passe présentés à l'annuaire, pour comprendre un refus (mot de passe rempli
+        // automatiquement par le navigateur, par exemple)
+        private static string DescribeTestedAccount(string serviceUser, string domain, string typedPassword)
+        {
+            string who = serviceUser.Contains('\\') || serviceUser.Contains('@') ? serviceUser : $"{serviceUser}@{domain}";
+            return IsEmptyOrMasked(typedPassword)
+                ? $"Compte essayé : {who}, avec le mot de passe enregistré."
+                : $"Compte essayé : {who}, avec le mot de passe saisi dans la page (videz le champ pour essayer le mot de passe enregistré).";
+        }
 
         // Sans mot de passe saisi, le test s'authentifie avec un secret du serveur (mot de passe AD enregistré ou compte machine) :
         // il est alors limité au domaine enregistré, pour qu'on ne puisse pas envoyer ce secret vers un serveur tiers.
