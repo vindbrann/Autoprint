@@ -21,11 +21,11 @@
     <Color x:Key="Autoprint.Color.Surface">#FFFFFFFF</Color>
     <Color x:Key="Autoprint.Color.SurfaceRaised">#FFEEF0F3</Color>
     <Color x:Key="Autoprint.Color.Sidebar">#FFFBFBFC</Color>
-    <Color x:Key="Autoprint.Color.OnSidebar">#FF161A21</Color>
+    <Color x:Key="Autoprint.Color.OnSidebar">#FF1F242C</Color>
     <Color x:Key="Autoprint.Color.Border">#FFE1E4E9</Color>
     <Color x:Key="Autoprint.Color.BorderStrong">#FF858D9B</Color>
     <Color x:Key="Autoprint.Color.Divider">#FFECEEF1</Color>
-    <Color x:Key="Autoprint.Color.Text">#FF161A21</Color>
+    <Color x:Key="Autoprint.Color.Text">#FF1F242C</Color>
     <Color x:Key="Autoprint.Color.TextSecondary">#FF4A5262</Color>
     <Color x:Key="Autoprint.Color.TextMuted">#FF646C7C</Color>
     <Color x:Key="Autoprint.Color.TextDisabled">#FF9AA1AD</Color>
@@ -52,8 +52,8 @@
     <Color x:Key="Autoprint.Color.Chart6">#FFCF4F7B</Color>
     <Color x:Key="Autoprint.Color.Chart7">#FF5AA9E0</Color>
     <Color x:Key="Autoprint.Color.Chart8">#FF7B8392</Color>
-    <Color x:Key="Autoprint.Color.Hover">#0B161A21</Color>
-    <Color x:Key="Autoprint.Color.Press">#14161A21</Color>
+    <Color x:Key="Autoprint.Color.Hover">#0B1F242C</Color>
+    <Color x:Key="Autoprint.Color.Press">#141F242C</Color>
     <Color x:Key="Autoprint.Color.KnobOn">#FFFFFFFF</Color>
     <Color x:Key="Autoprint.Color.ScrollThumb">#73646C7C</Color>
     <Color x:Key="Autoprint.Color.PillActive">#FFFFFFFF</Color>
@@ -64,7 +64,7 @@
     <Color x:Key="Autoprint.Color.DangerLine">#FFECBBB9</Color>
     <Color x:Key="Autoprint.Color.InfoLine">#FFADCEE4</Color>
     <Color x:Key="Autoprint.Color.DangerZone">#FFD5A5A7</Color>
-    <Color x:Key="Autoprint.Color.Backdrop">#FFB2B4B8</Color>
+    <Color x:Key="Autoprint.Color.Backdrop">#FFB5B7BB</Color>
 
     <SolidColorBrush x:Key="Autoprint.Brush.Primary" Color="#FF1D5FCF" />
     <SolidColorBrush x:Key="Autoprint.Brush.OnPrimary" Color="#FFFFFFFF" />
@@ -77,11 +77,11 @@
     <SolidColorBrush x:Key="Autoprint.Brush.Surface" Color="#FFFFFFFF" />
     <SolidColorBrush x:Key="Autoprint.Brush.SurfaceRaised" Color="#FFEEF0F3" />
     <SolidColorBrush x:Key="Autoprint.Brush.Sidebar" Color="#FFFBFBFC" />
-    <SolidColorBrush x:Key="Autoprint.Brush.OnSidebar" Color="#FF161A21" />
+    <SolidColorBrush x:Key="Autoprint.Brush.OnSidebar" Color="#FF1F242C" />
     <SolidColorBrush x:Key="Autoprint.Brush.Border" Color="#FFE1E4E9" />
     <SolidColorBrush x:Key="Autoprint.Brush.BorderStrong" Color="#FF858D9B" />
     <SolidColorBrush x:Key="Autoprint.Brush.Divider" Color="#FFECEEF1" />
-    <SolidColorBrush x:Key="Autoprint.Brush.Text" Color="#FF161A21" />
+    <SolidColorBrush x:Key="Autoprint.Brush.Text" Color="#FF1F242C" />
     <SolidColorBrush x:Key="Autoprint.Brush.TextSecondary" Color="#FF4A5262" />
     <SolidColorBrush x:Key="Autoprint.Brush.TextMuted" Color="#FF646C7C" />
     <SolidColorBrush x:Key="Autoprint.Brush.TextDisabled" Color="#FF9AA1AD" />
@@ -108,8 +108,8 @@
     <SolidColorBrush x:Key="Autoprint.Brush.Chart6" Color="#FFCF4F7B" />
     <SolidColorBrush x:Key="Autoprint.Brush.Chart7" Color="#FF5AA9E0" />
     <SolidColorBrush x:Key="Autoprint.Brush.Chart8" Color="#FF7B8392" />
-    <SolidColorBrush x:Key="Autoprint.Brush.Hover" Color="#0B161A21" />
-    <SolidColorBrush x:Key="Autoprint.Brush.Press" Color="#14161A21" />
+    <SolidColorBrush x:Key="Autoprint.Brush.Hover" Color="#0B1F242C" />
+    <SolidColorBrush x:Key="Autoprint.Brush.Press" Color="#141F242C" />
     <SolidColorBrush x:Key="Autoprint.Brush.KnobOn" Color="#FFFFFFFF" />
     <SolidColorBrush x:Key="Autoprint.Brush.ScrollThumb" Color="#73646C7C" />
     <SolidColorBrush x:Key="Autoprint.Brush.PillActive" Color="#FFFFFFFF" />
@@ -120,7 +120,7 @@
     <SolidColorBrush x:Key="Autoprint.Brush.DangerLine" Color="#FFECBBB9" />
     <SolidColorBrush x:Key="Autoprint.Brush.InfoLine" Color="#FFADCEE4" />
     <SolidColorBrush x:Key="Autoprint.Brush.DangerZone" Color="#FFD5A5A7" />
-    <SolidColorBrush x:Key="Autoprint.Brush.Backdrop" Color="#FFB2B4B8" />
+    <SolidColorBrush x:Key="Autoprint.Brush.Backdrop" Color="#FFB5B7BB" />
 
     <!-- ========== Polices (IBM Plex, licence OFL) : fichiers TTF en ressource dans le dossier Fonts du projet ========== -->
     <FontFamily x:Key="Autoprint.Font">pack://application:,,,/Fonts/#IBM Plex Sans, Segoe UI</FontFamily>
