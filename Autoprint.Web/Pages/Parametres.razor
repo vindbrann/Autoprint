@@ -147,7 +147,7 @@ else
                             <div class="ap-ctrl">
                                 <div class="ap-dlg-grid">
                                     <div class="ap-field"><RadzenLabel Text="Utilisateur" Component="SmtpUser" /><RadzenTextBox Name="SmtpUser" @bind-Value="@model.SmtpUser" Style="width: 100%;" AutoComplete="false" /></div>
-                                    <div class="ap-field"><RadzenLabel Text="Mot de passe" Component="SmtpPass" /><RadzenPassword Name="SmtpPass" @bind-Value="@model.SmtpPass" Style="width: 100%;" AutoComplete="false" /></div>
+                                    <div class="ap-field"><RadzenLabel Text="Mot de passe" Component="SmtpPass" /><RadzenPassword Name="SmtpPass" @bind-Value="@model.SmtpPass" Style="width: 100%;" AutoComplete="true" AutoCompleteType="AutoCompleteType.NewPassword" /></div>
                                 </div>
                             </div>
                         </div>
@@ -311,7 +311,7 @@ else
                             <div class="ap-ctrl">
                                 <div class="ap-dlg-grid">
                                     <div class="ap-field"><RadzenLabel Text="Identifiant" Component="AdUser" /><RadzenTextBox Name="AdUser" @bind-Value="@model.AdServiceUser" Placeholder="svc-autoprint" Style="width: 100%;" AutoComplete="false" /></div>
-                                    <div class="ap-field"><RadzenLabel Text="Mot de passe" Component="AdPwd" /><RadzenPassword Name="AdPwd" @bind-Value="@model.AdServicePassword" Style="width: 100%;" AutoComplete="false" /></div>
+                                    <div class="ap-field"><RadzenLabel Text="Mot de passe" Component="AdPwd" /><RadzenPassword Name="AdPwd" @bind-Value="@model.AdServicePassword" Style="width: 100%;" AutoComplete="true" AutoCompleteType="AutoCompleteType.NewPassword" /></div>
                                 </div>
                             </div>
                         </div>
@@ -366,10 +366,10 @@ else
                             </div>
                         </div>
                         <div class="ap-set-row">
-                            <div><h3>Vérifier un compte</h3><p>Indique si un compte est couvert par le DN de base et le filtre affichés. Saisissez son identifiant de connexion (sAMAccountName).</p></div>
+                            <div><h3>Vérifier un compte</h3><p>Indique si un compte est couvert par le DN de base et le filtre affichés. Saisissez ce que l'utilisateur tape pour se connecter : son identifiant (sAMAccountName) ou son adresse e-mail.</p></div>
                             <div class="ap-ctrl">
                                 <div style="display: flex; gap: var(--ap-s2);">
-                                    <RadzenTextBox @bind-Value="testAdQuery" Placeholder="Identifiant (ex. jdupont)" Style="flex: 1;" aria-label="Identifiant à vérifier" />
+                                    <RadzenTextBox @bind-Value="testAdQuery" Placeholder="Identifiant ou e-mail (ex. jdupont)" Style="flex: 1;" aria-label="Identifiant à vérifier" />
                                     <RadzenButton Text="Vérifier" ButtonStyle="ButtonStyle.Base" Variant="Variant.Outlined" Click="@TesterFiltreAd" IsBusy="@testAdFilterEnCours" />
                                 </div>
                             </div>
@@ -934,7 +934,7 @@ else
             model.AdDomain = GV(s, "AdDomain");
             model.AdBaseDn = GV(s, "AdBaseDn");
             model.AdLdapFilter = GV(s, "AdLdapFilter");
-            model.AdUseServiceAccount = bool.Parse(GV(s, "AdUseServiceAccount", "false"));
+            model.AdUseServiceAccount = bool.Parse(GV(s, "AdUseServiceAccount", "false")); // obsolète : le serveur se base sur l'identifiant
             model.AdServiceUser = GV(s, "AdServiceUser");
             model.Monitoring_Enabled = bool.Parse(GV(s, "Monitoring_Enabled", "true"));
             model.Monitoring_IntervalMinutes = int.Parse(GV(s, "Monitoring_IntervalMinutes", "60"));
@@ -1258,7 +1258,7 @@ else
         testAdFilterEnCours = true;
         try
         {
-            var dto = new { Domain = model.AdDomain, BaseDn = model.AdBaseDn, Filter = model.AdLdapFilter, TestUserQuery = testAdQuery, UseServiceAccount = model.AdUseServiceAccount, ServiceUser = model.AdServiceUser, ServicePassword = model.AdServicePassword };
+            var dto = new { Domain = model.AdDomain, BaseDn = model.AdBaseDn, Filter = model.AdLdapFilter, TestUserQuery = testAdQuery, UseServiceAccount = !string.IsNullOrWhiteSpace(model.AdServiceUser), ServiceUser = model.AdServiceUser, ServicePassword = model.AdServicePassword };
             var r = await Http.PostAsJsonAsync("api/Settings/TestAdFilter", dto);
             var json = await (r.Content.ReadFromJsonAsync<JsonElement>());
             string msg = json.TryGetProperty("message", out var p) ? p.GetString() ?? "" : "";
