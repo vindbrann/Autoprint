@@ -11,7 +11,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Lextm.SharpSnmpLib" Version="12.5.7" />
+		<PackageReference Include="Lextm.SharpSnmpLib" Version="12.5.11" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
 		<!-- Dépendance indirecte (Microsoft.IdentityModel.Tokens) fixée à une version corrigée : la 10.0.2 tirée par défaut
 		     est signalée vulnérable (GHSA-jhxf-6qff-p2jg, contrôle hebdomadaire de décembre 2026). À retirer quand
